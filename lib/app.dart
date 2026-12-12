@@ -32,12 +32,11 @@ class JianxiReaderApp extends StatelessWidget {
             AppSettingsController,
             ({bool isLoaded, ThemeMode themeMode, String? appFontFamily})
           >(
-            selector: (_, s) =>
-                (
-                  isLoaded: s.isLoaded,
-                  themeMode: s.themeMode,
-                  appFontFamily: s.appFontFamilyValue,
-                ),
+            selector: (_, s) => (
+              isLoaded: s.isLoaded,
+              themeMode: s.themeMode,
+              appFontFamily: s.appFontFamilyValue,
+            ),
             builder: (context, selection, _) {
               return MaterialApp(
                 title: '简兮阅读器',
@@ -84,8 +83,6 @@ class _SettingsLoadingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
