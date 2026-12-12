@@ -23,6 +23,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(const JianxiReaderApp());
+    await tester.pumpAndSettle();
 
     expect(find.byType(NavigationRail), findsOneWidget);
   });
