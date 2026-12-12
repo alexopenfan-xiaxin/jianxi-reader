@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_smooth_markdown/flutter_smooth_markdown.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -99,6 +100,7 @@ class MarkdownViewerState extends State<MarkdownViewer>
 
   bool _jumpActive = false;
   bool _measureScheduled = false;
+  bool _scrollUpdateScheduled = false;
 
   // Sections within this distance of the viewport are rendered; rendered
   // sections farther than the recycle distance fall back to height
@@ -323,10 +325,16 @@ class MarkdownViewerState extends State<MarkdownViewer>
   }
 
   void _onScroll() {
-    if (_jumpActive) {
+    if (_jumpActive || _scrollUpdateScheduled) {
       return;
     }
-    _maybeUpdateBuiltWindow();
+    _scrollUpdateScheduled = true;
+    SchedulerBinding.instance.scheduleFrameCallback((_) {
+      _scrollUpdateScheduled = false;
+      if (mounted && !_jumpActive) {
+        _maybeUpdateBuiltWindow();
+      }
+    });
   }
 
   void _maybeUpdateBuiltWindow() {

@@ -151,6 +151,7 @@ class AppSettingsController extends ChangeNotifier {
   static const double liquidGlassIntensityDefault = 0.9;
 
   SharedPreferences? _prefs;
+  bool _loaded = false;
 
   ThemeMode _themeMode = ThemeMode.system;
   double _readingFontSize = readingFontSizeDefault;
@@ -163,6 +164,7 @@ class AppSettingsController extends ChangeNotifier {
   AppFontFamily _appFontFamily = AppFontFamily.system;
 
   ThemeMode get themeMode => _themeMode;
+  bool get isLoaded => _loaded;
 
   double get readingFontSize => _readingFontSize;
 
@@ -264,37 +266,56 @@ class AppSettingsController extends ChangeNotifier {
 
   Future<void> load() async {
     final mutationVersionAtStart = _mutationVersion;
-    _prefs = await SharedPreferences.getInstance();
-    // A setting changed while preferences were loading wins over the stored
-    // snapshot; otherwise an early user action could be overwritten.
-    if (mutationVersionAtStart != _mutationVersion) {
-      return;
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      // A setting changed while preferences were loading wins over the stored
+      // snapshot; otherwise an early user action could be overwritten.
+      if (mutationVersionAtStart != _mutationVersion) {
+        return;
+      }
+      final preferences = _prefs!;
+      _themeMode = _themeModeFromName(preferences.getString(_themeModeKey));
+      _readingFontSize = _readingFontSizeFromStored(
+        preferences.get(_readingFontSizeKey),
+      );
+      _readingLineHeight = _readingLineHeightFromStored(
+        preferences.get(_readingLineHeightKey),
+      );
+      _readingTheme = _readingThemeFromName(
+        preferences.getString(_readingThemeKey),
+      );
+      _readingMargin = _readingMarginFromName(
+        preferences.getString(_readingMarginKey),
+      );
+      _libraryViewMode = _libraryViewModeFromName(
+        preferences.getString(_libraryViewModeKey),
+      );
+      _visualMode = _visualModeFromName(preferences.getString(_visualModeKey));
+      _readingFontFamily = _readingFontFamilyFromName(
+        preferences.getString(_readingFontFamilyKey),
+      );
+      _appFontFamily = _appFontFamilyFromName(
+        preferences.getString(_appFontFamilyKey),
+      );
+    } catch (error) {
+      // Keep startup usable when the platform preference store is unavailable.
+      // Defaults are already in place unless an early user change won the race.
+      debugPrint('[AppSettingsController] load preferences failed: $error');
+      if (mutationVersionAtStart == _mutationVersion) {
+        _themeMode = ThemeMode.system;
+        _readingFontSize = readingFontSizeDefault;
+        _readingLineHeight = readingLineHeightDefault;
+        _readingTheme = ReadingTheme.defaultTheme;
+        _readingMargin = ReadingMargin.comfortable;
+        _libraryViewMode = LibraryViewMode.list;
+        _visualMode = AppVisualMode.classic;
+        _readingFontFamily = ReadingFontFamily.system;
+        _appFontFamily = AppFontFamily.system;
+      }
+    } finally {
+      _loaded = true;
+      notifyListeners();
     }
-    final preferences = _prefs!;
-    _themeMode = _themeModeFromName(preferences.getString(_themeModeKey));
-    _readingFontSize = _readingFontSizeFromStored(
-      preferences.get(_readingFontSizeKey),
-    );
-    _readingLineHeight = _readingLineHeightFromStored(
-      preferences.get(_readingLineHeightKey),
-    );
-    _readingTheme = _readingThemeFromName(
-      preferences.getString(_readingThemeKey),
-    );
-    _readingMargin = _readingMarginFromName(
-      preferences.getString(_readingMarginKey),
-    );
-    _libraryViewMode = _libraryViewModeFromName(
-      preferences.getString(_libraryViewModeKey),
-    );
-    _visualMode = _visualModeFromName(preferences.getString(_visualModeKey));
-    _readingFontFamily = _readingFontFamilyFromName(
-      preferences.getString(_readingFontFamilyKey),
-    );
-    _appFontFamily = _appFontFamilyFromName(
-      preferences.getString(_appFontFamilyKey),
-    );
-    notifyListeners();
   }
 
   Future<void> _persist(String key, String value) async {

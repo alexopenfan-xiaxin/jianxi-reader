@@ -505,7 +505,10 @@ Future<void> _importFolderAndShowResult(
 
 Future<void> _openReader(BuildContext context, DocumentEntry document) {
   return Navigator.of(context).push(
-    appPageRoute<void>(builder: (context) => ReaderPage(document: document)),
+    appPageRoute<void>(
+      transition: AppPageTransition.fadeThrough,
+      builder: (context) => ReaderPage(document: document),
+    ),
   );
 }
 

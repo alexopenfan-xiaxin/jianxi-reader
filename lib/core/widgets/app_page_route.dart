@@ -36,7 +36,10 @@ class AppPageRoute<T> extends MaterialPageRoute<T> {
   Duration get transitionDuration => AppMotion.normal;
 
   @override
-  Duration get reverseTransitionDuration => AppMotion.fast;
+  Duration get reverseTransitionDuration =>
+      transition == AppPageTransition.fadeThrough
+          ? AppMotion.normal
+          : AppMotion.fast;
 
   @override
   Widget buildTransitions(

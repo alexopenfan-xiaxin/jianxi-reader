@@ -30,10 +30,14 @@ class JianxiReaderApp extends StatelessWidget {
       child:
           Selector<
             AppSettingsController,
-            ({ThemeMode themeMode, String? appFontFamily})
+            ({bool isLoaded, ThemeMode themeMode, String? appFontFamily})
           >(
             selector: (_, s) =>
-                (themeMode: s.themeMode, appFontFamily: s.appFontFamilyValue),
+                (
+                  isLoaded: s.isLoaded,
+                  themeMode: s.themeMode,
+                  appFontFamily: s.appFontFamilyValue,
+                ),
             builder: (context, selection, _) {
               return MaterialApp(
                 title: '简兮阅读器',
@@ -48,7 +52,9 @@ class JianxiReaderApp extends StatelessWidget {
                 theme: AppTheme.light(fontFamily: selection.appFontFamily),
                 darkTheme: AppTheme.dark(fontFamily: selection.appFontFamily),
                 themeMode: selection.themeMode,
-                themeAnimationDuration: AppMotion.normal,
+                themeAnimationDuration: selection.isLoaded
+                    ? AppMotion.normal
+                    : Duration.zero,
                 themeAnimationCurve: AppMotion.standard,
                 builder: (context, child) {
                   final media = MediaQuery.maybeOf(context);
@@ -63,10 +69,23 @@ class JianxiReaderApp extends StatelessWidget {
                     child: content,
                   );
                 },
-                home: const AppShell(),
+                home: selection.isLoaded
+                    ? const AppShell()
+                    : const _SettingsLoadingScreen(),
               );
             },
           ),
+    );
+  }
+}
+
+class _SettingsLoadingScreen extends StatelessWidget {
+  const _SettingsLoadingScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
     );
   }
 }
