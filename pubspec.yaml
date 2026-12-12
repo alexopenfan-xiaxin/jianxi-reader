@@ -2,10 +2,11 @@ name: jianxi_reader
 description: "A quiet mobile reader for Markdown and HTML documents."
 publish_to: 'none'
 
-version: 3.2.0+320
+version: 3.2.1+321
 
 environment:
-  sdk: ^3.8.0
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:

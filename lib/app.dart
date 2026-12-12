@@ -9,10 +9,18 @@ import 'core/document_file_service.dart';
 import 'features/library/library_controller.dart';
 import 'features/shell/app_shell.dart';
 
-class JianxiReaderApp extends StatelessWidget {
+class JianxiReaderApp extends StatefulWidget {
   const JianxiReaderApp({super.key, this.documentService});
 
   final DocumentLibraryService? documentService;
+
+  @override
+  State<JianxiReaderApp> createState() => _JianxiReaderAppState();
+}
+
+class _JianxiReaderAppState extends State<JianxiReaderApp> {
+  bool _initialSettingsApplied = false;
+  bool _initialSettingsApplyScheduled = false;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +31,7 @@ class JianxiReaderApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<LibraryController>(
           create: (_) => LibraryController(
-            documentService: documentService ?? DocumentFileService(),
+            documentService: widget.documentService ?? DocumentFileService(),
           )..loadDocuments(),
         ),
       ],
@@ -38,6 +46,18 @@ class JianxiReaderApp extends StatelessWidget {
               appFontFamily: s.appFontFamilyValue,
             ),
             builder: (context, selection, _) {
+              if (selection.isLoaded &&
+                  !_initialSettingsApplied &&
+                  !_initialSettingsApplyScheduled) {
+                _initialSettingsApplyScheduled = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!mounted) return;
+                  setState(() {
+                    _initialSettingsApplied = true;
+                    _initialSettingsApplyScheduled = false;
+                  });
+                });
+              }
               return MaterialApp(
                 title: '简兮阅读器',
                 debugShowCheckedModeBanner: false,
@@ -51,7 +71,7 @@ class JianxiReaderApp extends StatelessWidget {
                 theme: AppTheme.light(fontFamily: selection.appFontFamily),
                 darkTheme: AppTheme.dark(fontFamily: selection.appFontFamily),
                 themeMode: selection.themeMode,
-                themeAnimationDuration: selection.isLoaded
+                themeAnimationDuration: _initialSettingsApplied
                     ? AppMotion.normal
                     : Duration.zero,
                 themeAnimationCurve: AppMotion.standard,
@@ -68,21 +88,10 @@ class JianxiReaderApp extends StatelessWidget {
                     child: content,
                   );
                 },
-                home: selection.isLoaded
-                    ? const AppShell()
-                    : const _SettingsLoadingScreen(),
+                home: const AppShell(),
               );
             },
           ),
     );
-  }
-}
-
-class _SettingsLoadingScreen extends StatelessWidget {
-  const _SettingsLoadingScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
